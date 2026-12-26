@@ -1,0 +1,37 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "trailingSlash": true,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "(.*)\\.vercel\\.app" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    }
+  ],
+  "routes": [
+    { "src": "/(?:_astro/)?\\.htaccess", "status": 404, "dest": "/404.html" },
+    { "src": "/(?:%D0%B4%D0%BD%D0%B5%D0%B2%D0%BD%D0%B8%D0%BA|%d0%b4%d0%bd%d0%b5%d0%b2%d0%bd%d0%b8%d0%ba|дневник)/?", "status": 301, "headers": { "Location": "/4-neshta-koito-trqbva-da-znaete-predi-da-se-premestite/" } },
+    { "src": "/(?:%D0%B7%D0%B0-%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D0%B0|%d0%b7%d0%b0-%d0%bf%d1%80%d0%be%d0%b5%d0%ba%d1%82%d0%b0|за-проекта)/?", "status": 301, "headers": { "Location": "/" } },
+    { "src": "/(hamalski-uslugi|transportni-uslugi|tovarni-uslugi|karti-chisti-izvozva|pochistvane-i-izhvurlqne-na-otpaduci)/.+", "status": 301, "headers": { "Location": "/$1/" } },
+    { "src": "/favicon\\.ico", "dest": "/icon.png" },
+    { "src": "/.*(?:%[89A-Fa-f][0-9A-Fa-f]|[^\\x00-\\x7F]).*", "status": 410, "dest": "/404.html" },
+    { "src": "/(?:wp-.*|xmlrpc\\.php|feed(?:/.*)?|comments/.*|category/.*|tag/.*|author/.*|(?:post|page|attachment|category)-sitemap.*)", "status": 410, "dest": "/404.html" },
+    { "src": "/.*", "has": [{ "type": "query", "key": "feed" }], "status": 410, "dest": "/404.html" },
+    { "src": "/.*", "has": [{ "type": "query", "key": "p" }], "status": 410, "dest": "/404.html" },
+    { "src": "/.*", "has": [{ "type": "query", "key": "page_id" }], "status": 410, "dest": "/404.html" },
+    { "src": "/.*", "has": [{ "type": "query", "key": "attachment_id" }], "status": 410, "dest": "/404.html" },
+    { "src": "/.*", "has": [{ "type": "query", "key": "cat" }], "status": 410, "dest": "/404.html" },
+    { "src": "/.*", "has": [{ "type": "query", "key": "tag" }], "status": 410, "dest": "/404.html" },
+    { "src": "/.*", "has": [{ "type": "query", "key": "s" }], "status": 410, "dest": "/404.html" },
+    { "src": "/.*", "has": [{ "type": "query", "key": "author" }], "status": 410, "dest": "/404.html" }
+  ]
+}

@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+@import './fonts.css';
+
+/* Пощенска картичка от Враца: синьо небе, варовик, оранжев камион, нощ накрая. */
+@theme {
+  --font-sans: 'Sofia Sans', system-ui, sans-serif;
+  --font-display: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+
+  --color-paper: #fff;
+  --color-ink: #2b1320;
+  --color-soft: #674a55;
+  --color-line: #ead9d2;
+  --color-card: #fff;
+  --color-solid: #2b1320;
+  --color-on-solid: #fff;
+  --color-sky: #a9d8ec;
+  --color-pave: #eec8af;
+  --color-truck: #f15a22;
+  --color-on-truck: #2b1320;
+  --color-ember: #bf3a08;
+  --color-now: #f15a22;
+
+  /* Еднакви в светлата и тъмната тема. */
+  --color-plum: #2b1320;
+  --color-action: #c93f0b;
+  --color-night: #0e0b1c;
+
+  --text-h1: clamp(3.25rem, 8.4vw, 7.5rem);
+  --text-h1--line-height: 0.92;
+  --text-h2: clamp(2.875rem, 7.4vw, 5.75rem);
+  --text-h2--line-height: 0.95;
+  --text-h3: clamp(2rem, 3.6vw, 2.75rem);
+  --text-h3--line-height: 1;
+
+  --animate-rise: rise 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  @keyframes rise {
+    from { transform: translateY(38%); }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    --hero-sky: linear-gradient(#226f9f, #3f96c9 34%, #a5d6ea 62%, #ffdcc0 84%);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-paper: #170f1c;
+      --color-ink: #fbeee6;
+      --color-soft: #cbb4ba;
+      --color-line: #41303d;
+      --color-card: #2a1f33;
+      --color-solid: #fff;
+      --color-on-solid: #2b1320;
+      --color-sky: #1c2d4c;
+      --color-pave: #1d1a2e;
+      --color-truck: #b93c0d;
+      --color-on-truck: #fff;
+      --color-ember: #ff9465;
+      --color-now: #ff7a45;
+      --hero-sky: linear-gradient(#0d1534, #1f2857 34%, #5d4378 62%, #8a5277 84%);
+    }
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 1rem;
+  }
+
+  body {
+    @apply bg-paper text-ink overflow-x-clip font-sans text-[17px]/[1.55];
+  }
+
+  h1, h2, h3 {
+    @apply font-display text-balance font-black;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus, var(--color-solid));
+    outline-offset: 3px;
+  }
+
+  ::placeholder {
+    color: var(--color-soft);
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@utility gutter {
+  padding-inline: max(5vw, 1rem);
+}
+
+@utility band {
+  padding: clamp(3.5rem, 8vw, 7rem) max(5vw, 1rem);
+}
+
+@utility wrap {
+  max-width: 1240px;
+  margin-inline: auto;
+}

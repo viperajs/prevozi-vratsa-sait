@@ -1,0 +1,60 @@
+---
+import '../styles/global.css';
+import displayFont from '../assets/fonts/sofia-sans-extra-condensed-cyrillic-900-normal.woff2?url';
+import textFont from '../assets/fonts/sofia-sans-cyrillic-600-normal.woff2?url';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../data/site.ts';
+import { breadcrumbs, business, toJsonLd, website, type Crumb } from '../lib/schema.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  crumbs?: readonly Crumb[];
+  schema?: readonly Record<string, unknown>[];
+}
+const { title, description, type = 'website', noindex = false, crumbs = [], schema = [] } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const image = `${SITE.url}/img/og.jpg`;
+const jsonLd = toJsonLd([business(), website(), ...schema, ...(crumbs.length ? [breadcrumbs(crumbs)] : [])]);
+---
+<!doctype html>
+<html lang="bg">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : (
+      <>
+        <meta name="robots" content="max-image-preview:large" />
+        <link rel="canonical" href={canonical} />
+      </>
+    )}
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="bg_BG" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Камионът на Превози Враца минава през града под скалите" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#226f9f" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1534" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+    <script is:inline type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body>
+    <a href="#main" class="bg-paper text-ink fixed top-2 left-2 z-30 -translate-y-20 rounded-lg px-4 py-3 font-bold focus:translate-y-0">Към съдържанието</a>
+    <slot name="header" />
+    <main id="main"><slot /></main>
+    <Footer />
+  </body>
+</html>

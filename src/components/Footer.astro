@@ -1,0 +1,36 @@
+---
+import night from '../assets/img/night.webp';
+import { ARTICLE, SERVICES, pathOf } from '../data/services.ts';
+import { SITE, TEL } from '../data/site.ts';
+import Button from './Button.astro';
+import Img from './Img.astro';
+
+const links = [
+  ...SERVICES.map((s) => ({ name: s.name, path: pathOf(s.slug) })),
+  { name: 'Съвети за преместване', path: pathOf(ARTICLE.slug) },
+  { name: 'Контакти', path: '/contact-us/' },
+  { name: 'Бисквитки', path: '/biskvitki/' },
+  { name: 'Общи условия', path: '/obshti-uslovia/' },
+];
+---
+<footer class="relative overflow-hidden bg-[linear-gradient(#0d1534,#1f2857_30%,#5d4378_55%,#8a5277_78%)] text-white [--focus:#fff]">
+  <div class="relative z-2 px-4 pt-[clamp(3rem,7vw,6rem)] text-center">
+    <p class="text-[22px] font-semibold">Кажете ни какво местите</p>
+    <a href={TEL} class="font-display block text-[min(15.2vw,236px)]/[0.95] font-black whitespace-nowrap hover:text-[#ffc48f]">{SITE.phoneText}</a>
+  </div>
+  <Img
+    src={night}
+    alt="Камионът се прибира през нощния град"
+    sizes="(max-width: 767px) 940px, max(100vw, 840px)"
+    widths={[960, 1500]}
+    class="-mt-10 block h-[470px] w-full object-cover object-[47%_100%] md:mt-[clamp(-150px,-8vw,-20px)] md:h-[clamp(420px,50vw,760px)] md:object-[50%_100%]"
+  />
+  <div class="gutter bg-night relative flex flex-wrap gap-x-6.5 pt-3.5 pb-24 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-14 before:bg-linear-to-t before:from-night before:to-transparent md:pb-6">
+    <span class="w-full py-2.5 font-semibold">{SITE.legalName}</span>
+    {links.map(({ name, path }) => <a href={path} class="py-2.5 underline underline-offset-4 hover:no-underline">{name}</a>)}
+  </div>
+</footer>
+<nav aria-label="Бърз контакт" class="border-line bg-paper fixed inset-x-0 bottom-0 z-20 grid grid-cols-2 gap-2 border-t px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] md:hidden">
+  <Button href={TEL} variant="action" class="min-h-12! px-2!">Обадете се</Button>
+  <Button href="/#oferta" variant="outline" class="min-h-12! px-2!">Оферта</Button>
+</nav>

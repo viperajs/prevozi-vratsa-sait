@@ -1,0 +1,4 @@
+# Имената съдържат хеш на съдържанието, затова могат да се пазят една година.
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>

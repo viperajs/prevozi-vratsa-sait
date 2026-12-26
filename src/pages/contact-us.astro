@@ -1,0 +1,25 @@
+---
+import Firm from '../components/Firm.astro';
+import Hours from '../components/Hours.astro';
+import PageHero from '../components/PageHero.astro';
+import QuoteBuilder from '../components/QuoteBuilder.astro';
+import { SITE, TEL } from '../data/site.ts';
+import Base from '../layouts/Base.astro';
+
+const crumbs = [{ name: 'Начало', path: '/' }, { name: 'Контакти', path: '/contact-us/' }];
+---
+<Base
+  title="Контакти и оферта | Превози Враца"
+  description="Свържете се с Превози Враца на +359 887 222 602. Работим от понеделник до петък 08:00–20:00 и в събота 08:00–12:00, във Враца и областта."
+  {crumbs}
+>
+  <PageHero slot="header" heading="Контакти" {crumbs} tint="#f6c69d">
+    <p class="mt-6 text-[clamp(1.25rem,1.8vw,1.5rem)]/[1.4] font-semibold">Най-бързо е по телефона:</p>
+    <a href={TEL} class="font-display mt-1 inline-block text-[clamp(3rem,9vw,7rem)]/none font-black whitespace-nowrap underline decoration-4 underline-offset-8 hover:no-underline">{SITE.phoneText}</a>
+  </PageHero>
+  <QuoteBuilder />
+  <section class="band">
+    <div class="wrap max-w-[1240px]"><div class="max-w-2xl"><Hours /></div></div>
+    <Firm />
+  </section>
+</Base>

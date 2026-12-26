@@ -1,0 +1,56 @@
+# Превози Враца: статичен сайт на Apache (Bluehost).
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+ErrorDocument 410 /404.html
+AddDefaultCharset utf-8
+AddType image/webp .webp
+AddType font/woff2 .woff2
+
+# Сайтът няма PHP. Ако на сървъра е останал файл от хакнатия WordPress, той не може да се изпълни.
+<FilesMatch "(?i)\.(php[0-9]?|phtml|phar|cgi|pl)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Проверката за SSL сертификата минава без пренасочване.
+  RewriteRule ^\.well-known/ - [L]
+
+  # Един адрес: https://www.prevozivratsa.com (X-Forwarded-Proto пази от безкрайно пренасочване зад прокси)
+  RewriteCond %{HTTP_HOST} ^(www\.)?prevozivratsa\.com$ [NC]
+  RewriteCond %{HTTPS}::%{HTTP:X-Forwarded-Proto} ^off::(?!https) [NC,OR]
+  RewriteCond %{HTTP_HOST} !^www\. [NC]
+  RewriteRule ^ https://www.prevozivratsa.com%{REQUEST_URI} [R=301,L,NE]
+
+  # Стари адреси от WordPress, които имат наследник.
+  RewriteRule ^дневник/?$ /4-neshta-koito-trqbva-da-znaete-predi-da-se-premestite/ [R=301,L]
+  RewriteRule ^за-проекта/?$ / [R=301,L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(hamalski-uslugi|transportni-uslugi|tovarni-uslugi|karti-chisti-izvozva|pochistvane-i-izhvurlqne-na-otpaduci)/.+$ /$1/ [R=301,L]
+  RewriteRule ^favicon\.ico$ /icon.png [L]
+
+  # Спам от хакнатия сайт: 410 казва на Google, че страниците ги няма завинаги.
+  RewriteCond %{QUERY_STRING} (^|&)(feed|p|page_id|attachment_id|cat|tag|s|author)= [NC]
+  RewriteRule ^ - [G,L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule [^\x00-\x7F] - [G,L]
+  RewriteRule ^(wp-|xmlrpc\.php|feed(/|$)|comments/|category/|tag/|author/|(post|page|attachment|category)-sitemap) - [G,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set Cache-Control "public, max-age=0, must-revalidate"
+  <FilesMatch "\.(png|jpg)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml application/javascript text/javascript application/json image/svg+xml
+</IfModule>

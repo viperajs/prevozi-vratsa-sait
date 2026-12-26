@@ -1,0 +1,14 @@
+---
+import Button from '../components/Button.astro';
+import PageHero from '../components/PageHero.astro';
+import { SERVICES, pathOf } from '../data/services.ts';
+import Base from '../layouts/Base.astro';
+---
+<Base title="Страницата не е намерена | Превози Враца" description="Тази страница не съществува." noindex>
+  <PageHero slot="header" heading="Тази страница я няма" intro="Може да е преместена или адресът да е сгрешен. Ето какво можете да отворите вместо нея." crumbs={[{ name: 'Начало', path: '/' }, { name: 'Грешка 404', path: '/404/' }]}>
+    <div class="mt-7 flex flex-wrap gap-3">
+      <Button href="/" class="bg-plum! border-plum! text-white!">Към началото</Button>
+      {SERVICES.map(({ slug, name }) => <Button href={pathOf(slug)} variant="outline">{name}</Button>)}
+    </div>
+  </PageHero>
+</Base>

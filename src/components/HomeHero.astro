@@ -1,0 +1,48 @@
+---
+import tall from '../assets/img/hero-tall.webp';
+import wide from '../assets/img/hero-wide.webp';
+import night from '../assets/img/night.webp';
+import { TEL } from '../data/site.ts';
+import { srcset } from '../lib/images.ts';
+import Button from './Button.astro';
+import Header from './Header.astro';
+
+const [wideSet, tallSet, nightSet] = await Promise.all([
+  srcset(wide, [960, 1400, 1900]),
+  srcset(tall, [480, 780]),
+  srcset(night, [960, 1400, 1800]),
+]);
+const PHONE = '(max-width: 767px)';
+const DARK = '(prefers-color-scheme: dark)';
+---
+<header class="relative overflow-hidden [background:var(--hero-sky)]">
+  <Header />
+  <div class="relative -mt-1.5 aspect-3/4 md:-mt-4.5 md:aspect-auto md:h-[max(470px,50.4vw)]">
+    {/* Заглавието стои зад скалите: снимката има прозрачно небе и се рисува след него. */}
+    <h1 class="animate-rise absolute inset-x-0 top-4 flex justify-center text-[19.6vw]/[0.86] tracking-[-0.01em] whitespace-pre text-white md:inset-x-[4vw] md:top-1.5 md:justify-between md:text-[17vw]/[0.86]"><span>Местим</span><span> Враца</span></h1>
+    <picture>
+      <source media={`${PHONE} and ${DARK}`} srcset={nightSet} sizes="230vw" width={night.width} height={night.height} />
+      <source media={PHONE} srcset={tallSet} sizes="100vw" width={tall.width} height={tall.height} />
+      <source media={DARK} srcset={nightSet} sizes="max(101vw, 940px)" width={night.width} height={night.height} />
+      <img
+        src={wide.src}
+        srcset={wideSet}
+        sizes="max(101vw, 940px)"
+        width={wide.width}
+        height={wide.height}
+        alt="Камионът на „Превози Враца“ минава през града под скалите"
+        fetchpriority="high"
+        class="absolute inset-0 size-full object-cover object-bottom max-md:dark:top-auto max-md:dark:h-[85%] max-md:dark:object-[35%_100%]"
+      />
+    </picture>
+  </div>
+  <div class="gutter bg-pave text-ink before:from-pave relative before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-10 before:bg-linear-to-t before:to-transparent md:before:h-16">
+    <div class="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-5 pb-7.5 md:pt-1">
+      <p class="max-w-[42ch] text-balance text-[clamp(1.25rem,2.2vw,1.625rem)]/[1.35] font-semibold">Хамали, транспорт и почистване във Враца за дома, офиса и ремонта. Над 10 години опит.</p>
+      <div class="hidden flex-wrap gap-3 md:flex">
+        <Button href={TEL}>Обадете се</Button>
+        <Button href="#oferta" variant="outline">Поискайте оферта</Button>
+      </div>
+    </div>
+  </div>
+</header>

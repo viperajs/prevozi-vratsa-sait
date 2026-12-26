@@ -1,0 +1,15 @@
+---
+import { SITE, TEL } from '../data/site.ts';
+---
+<div id="firma" class="wrap border-line mt-[clamp(2.75rem,6vw,5rem)] grid items-end gap-x-12 gap-y-5 border-t pt-[clamp(1.75rem,4vw,3rem)] md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+  <div>
+    <p class="text-soft text-lg">{SITE.name} е част от</p>
+    <p class="font-display mt-2 text-[clamp(2.5rem,6.2vw,5rem)]/[0.95] font-black text-balance">{SITE.legalName}</p>
+  </div>
+  <dl class="grid gap-3">
+    <div><dt class="text-soft text-base">Собственик</dt><dd class="text-xl font-bold">{SITE.owner}</dd></div>
+    <div><dt class="text-soft text-base">Телефон</dt><dd class="text-xl font-bold"><a href={TEL} class="underline underline-offset-4 hover:no-underline">{SITE.phoneText}</a></dd></div>
+    <div><dt class="text-soft text-base">Обслужваме</dt><dd class="text-xl font-bold">Враца и областта</dd></div>
+    {SITE.street && <div><dt class="text-soft text-base">Адрес</dt><dd class="text-xl font-bold">{SITE.street}, {SITE.postalCode} {SITE.city}</dd></div>}
+  </dl>
+</div>

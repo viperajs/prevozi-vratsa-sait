@@ -1,0 +1,68 @@
+---
+import Button from '../components/Button.astro';
+import Demolition from '../components/Demolition.astro';
+import Img from '../components/Img.astro';
+import PageHero from '../components/PageHero.astro';
+import { SERVICES, pathOf, type Service } from '../data/services.ts';
+import { TEL } from '../data/site.ts';
+import Base from '../layouts/Base.astro';
+import { service as serviceSchema } from '../lib/schema.ts';
+
+export const getStaticPaths = () => SERVICES.map((service) => ({ params: { service: service.slug }, props: { service } }));
+
+interface Props { service: Service }
+const { service } = Astro.props;
+const others = SERVICES.filter((s) => s !== service);
+const crumbs = [
+  { name: 'Начало', path: '/' },
+  { name: service.name, path: pathOf(service.slug) },
+];
+---
+<Base title={service.title} description={service.description} {crumbs} schema={[serviceSchema(service)]}>
+  <PageHero slot="header" heading={service.heading} intro={service.intro} {crumbs} tint={service.tint} image={service.image} alt={service.alt}>
+    <div class="mt-7 flex flex-wrap gap-3">
+      <Button href={TEL} class="bg-plum! border-plum! text-white!">Обадете се</Button>
+      <Button href="/#oferta" variant="outline">Поискайте оферта</Button>
+    </div>
+  </PageHero>
+
+  <section class="band">
+    <div class="wrap grid items-start gap-x-[clamp(2.5rem,7vw,7rem)] gap-y-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div>
+        <h2 class="text-h2">{service.list.heading}</h2>
+        <ul class="mt-5 text-xl font-semibold">
+          {service.list.items.map((item) => <li class="border-line border-b py-3">{item}</li>)}
+        </ul>
+      </div>
+      <div class="grid gap-11">
+        {service.sections.map(({ heading, text }) => (
+          <div>
+            <h2 class="text-h3 font-extrabold">{heading}</h2>
+            {text.map((paragraph) => <p class="mt-3.5 max-w-[56ch] text-xl/[1.55]">{paragraph}</p>)}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {service.slug === 'karti-chisti-izvozva' && <Demolition heading="Как протича работата" />}
+
+  <section class="band bg-sky">
+    <div class="wrap">
+      <h2 class="text-h2">Други услуги</h2>
+      <ul class="mt-[clamp(1.75rem,4vw,3rem)] grid gap-x-[clamp(1rem,2vw,1.75rem)] gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
+        {others.map(({ slug, name, image, tint, card }) => (
+          <li class="group relative">
+            <div class="overflow-hidden" style={`background:${tint}`}>
+              <Img src={image} alt="" sizes="(max-width: 639px) 90vw, (max-width: 1023px) 45vw, 300px" widths={[320, 640]} class="aspect-3/2 h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+            </div>
+            <h3 class="mt-4 mb-1.5 text-[1.875rem]/none font-extrabold">
+              <a href={pathOf(slug)} class="decoration-3 underline-offset-5 group-hover:underline after:absolute after:inset-0">{name}</a>
+            </h3>
+            <p>{card.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>

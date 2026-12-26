@@ -1,0 +1,31 @@
+---
+import room1 from '../assets/img/room1.webp';
+import room2 from '../assets/img/room2.webp';
+import room3 from '../assets/img/room3.webp';
+import Button from './Button.astro';
+import Img from './Img.astro';
+
+interface Props { heading: string; more?: boolean }
+const { heading, more = false } = Astro.props;
+const steps = [
+  { image: room1, alt: 'Стая с изкъртени плочки, голи тухли и отломки', name: 'Къртим', text: 'Частичен демонтаж или цялостно събаряне преди ремонта.' },
+  { image: room2, alt: 'Същата стая с отпадъци, събрани в чували, и метла', name: 'Чистим', text: 'Стая, двор, гараж или мазе, без строителни и битови отпадъци.' },
+  { image: room3, alt: 'Същата стая, празна и чиста', name: 'Извозваме', text: 'Товарим всичко и го караме до законно сметище.' },
+];
+---
+<section id="karti" class="band bg-truck text-on-truck">
+  <div class="wrap"><h2 class="text-h2">{heading}</h2></div>
+  <div class="mx-auto mt-[clamp(0.5rem,2vw,1.75rem)] grid max-w-[1440px] gap-9 md:grid-cols-3 md:gap-[clamp(0.75rem,2vw,2rem)]">
+    {steps.map(({ image, alt, name, text }) => (
+      <div>
+        <Img src={image} {alt} sizes="(max-width: 767px) 90vw, 30vw" widths={[480, 800]} class="h-auto w-full" />
+        <h3 class="mt-1.5 mb-2 text-[clamp(2.375rem,4.6vw,3.625rem)]/none">{name}</h3>
+        <p class="max-w-[32ch] text-lg">{text}</p>
+      </div>
+    ))}
+  </div>
+  <div class="wrap mt-9 flex flex-wrap items-center gap-x-8 gap-y-5">
+    <p class="text-xl font-bold">Къртили сте сами? Идваме само за извозването.</p>
+    {more && <Button href="/karti-chisti-izvozva/" variant="outline">Вижте услугата</Button>}
+  </div>
+</section>

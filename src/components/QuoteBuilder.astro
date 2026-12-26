@@ -1,0 +1,147 @@
+---
+import empty from '../assets/img/load-empty.webp';
+import full from '../assets/img/load-full.webp';
+import { SITE } from '../data/site.ts';
+import { srcset } from '../lib/images.ts';
+import { buildMessage, clipFor, EMPTY_QUOTE, GOODS, MODES, smsHref } from '../lib/quote.ts';
+import Button from './Button.astro';
+import Img from './Img.astro';
+
+const message = buildMessage(EMPTY_QUOTE);
+const widths = [900, 1400];
+const sizes = '(max-width: 767px) 134vw, min(90vw, 1240px)';
+const fullSet = await srcset(full, widths);
+const label = 'mb-2 block font-bold';
+const input = 'bg-card text-ink min-h-[52px] w-full rounded-[10px] px-3.5 py-3 text-base/[1.3]';
+const pressed = 'aria-pressed:bg-solid aria-pressed:text-on-solid';
+---
+<section id="oferta" class="band bg-sky overflow-hidden" data-quote data-phone={SITE.phone} data-phone-text={SITE.phoneText}>
+  <div class="wrap">
+    <h2 class="text-h2">Натоварете камиона</h2>
+    <p data-lead class="mt-4 max-w-[46ch] text-xl">Така изглежда пълният камион. Докоснете какво местите вие и запитването ще се напише само.</p>
+
+    <div data-stage class="relative mb-1.5 ml-[-7vw] aspect-[2000/900] w-[134vw] cursor-pointer mask-[linear-gradient(90deg,transparent,#000_2%,#000_96%,transparent)] md:-mt-[3%] md:mb-[-1%] md:ml-0 md:w-full">
+      <Img src={empty} alt="Камион с отворена страна, в който се виждат натоварените вещи" {sizes} {widths} class="absolute inset-0 size-full max-w-none" />
+      {GOODS.map((_, i) => (
+        <img
+          data-load
+          src={full.src}
+          srcset={fullSet}
+          {sizes}
+          width={full.width}
+          height={full.height}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          style={`clip-path:${clipFor(i)}`}
+          class="absolute inset-0 size-full max-w-none transition-[opacity,translate] duration-[.3s,.45s] ease-[ease,cubic-bezier(.2,1.3,.4,1)] data-off:-translate-y-3.5 data-off:opacity-0"
+        />
+      ))}
+    </div>
+
+    <div role="group" aria-label="Какво ще возим" class="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">
+      {GOODS.map(({ label, hint }, i) => (
+        <button type="button" data-item={i} aria-pressed="false" class:list={['group bg-card text-ink flex min-h-[66px] cursor-pointer flex-col gap-0.5 rounded-[10px] p-3 text-left text-base/[1.2] font-bold md:min-h-[84px]', pressed]}>
+          {label}
+          <small class="text-soft text-sm/[1.2] font-normal group-aria-pressed:text-current group-aria-pressed:opacity-80">{hint}</small>
+        </button>
+      ))}
+    </div>
+
+    <div class="mt-10 grid items-start gap-x-14 gap-y-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <form data-form autocomplete="off">
+        <span id="mode-label" class={label}>Услуга</span>
+        <div role="group" aria-labelledby="mode-label" class="mb-5.5 grid grid-cols-3 gap-2">
+          {MODES.map(({ label }, i) => (
+            <button type="button" data-mode={i} aria-pressed={i === 0 ? 'true' : 'false'} class:list={['bg-card text-ink min-h-[54px] cursor-pointer rounded-[10px] px-1.5 py-2.5 text-base/[1.2] font-bold sm:p-3', pressed]}>{label}</button>
+          ))}
+        </div>
+        <div class="grid gap-x-3.5 gap-y-4.5 sm:grid-cols-2">
+          <div><label for="from" class={label}>Откъде</label><input id="from" name="from" placeholder="Улица или квартал" class={input} /></div>
+          <div><label for="to" class={label}>Докъде</label><input id="to" name="to" placeholder="Улица или квартал" class={input} /></div>
+          <div><label for="floor" class={label}>Етаж и асансьор</label><input id="floor" name="floor" placeholder="Напр. 4-ти, без асансьор" class={input} /></div>
+          <div><label for="date" class={label}>Кога</label><input id="date" name="date" type="date" class:list={[input, 'appearance-none']} /></div>
+          <div class="sm:col-span-2"><label for="note" class={label}>Бележка</label><textarea id="note" name="note" rows="3" placeholder="Обемисти вещи, разглобяване, краен час" class:list={[input, 'block']}></textarea></div>
+        </div>
+      </form>
+
+      <div class="text-plum -rotate-[1.2deg] rounded bg-white px-6.5 pt-7 pb-6.5 shadow-[0_26px_40px_-22px_#1b3a4c99] [--focus:var(--color-plum)] lg:sticky lg:top-5">
+        <h3 class="text-h3 font-extrabold">Вашето запитване</h3>
+        <p data-message aria-live="polite" class="mt-3.5 mb-5 border-y-2 border-dashed border-[#e0c4b6] py-4 text-lg/[1.6] wrap-anywhere whitespace-pre-wrap">{message}</p>
+        <Button data-sms href={smsHref(SITE.phone, message)} variant="action" class="mb-2.5 w-full">Изпратете като SMS</Button>
+        <Button data-copy variant="outline" class="mb-2.5 w-full">Копирайте текста</Button>
+        <p data-note role="status" class="text-[15px]">Изпраща се до {SITE.phoneText}.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { buildMessage, EMPTY_QUOTE, FIELDS, itemAt, smsHref, toggle, type Quote } from '../lib/quote.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-quote]');
+  if (root) {
+    const one = <T extends HTMLElement>(name: string): T => {
+      const element = root.querySelector<T>(`[data-${name}]`);
+      if (!element) throw new Error(`Липсва [data-${name}]`);
+      return element;
+    };
+    const phone = root.dataset['phone'] ?? '';
+    const phoneText = root.dataset['phoneText'] ?? '';
+    const stage = one('stage');
+    const form = one<HTMLFormElement>('form');
+    const lead = one('lead');
+    const output = one('message');
+    const note = one('note');
+    const sms = one<HTMLAnchorElement>('sms');
+    const goods = root.querySelectorAll<HTMLButtonElement>('[data-item]');
+    const modes = root.querySelectorAll<HTMLButtonElement>('[data-mode]');
+    const loads = root.querySelectorAll<HTMLImageElement>('[data-load]');
+
+    let quote: Quote = EMPTY_QUOTE;
+    let touched = false;
+
+    const update = (change: Partial<Quote>) => {
+      quote = { ...quote, ...change };
+      modes.forEach((button, i) => button.setAttribute('aria-pressed', String(i === quote.mode)));
+      goods.forEach((button, i) => button.setAttribute('aria-pressed', String(quote.items.includes(i))));
+      loads.forEach((image, i) => image.toggleAttribute('data-off', touched && !quote.items.includes(i)));
+      if (touched) {
+        lead.textContent = quote.items.length
+          ? 'Това е вашият товар. Добавете още или попълнете адресите отдолу.'
+          : 'Камионът е празен. Докоснете какво местите.';
+      }
+      const message = buildMessage(quote);
+      output.textContent = message;
+      sms.href = smsHref(phone, message);
+    };
+    const flip = (item: number) => {
+      touched = true;
+      update({ items: toggle(quote.items, item) });
+    };
+    const readForm = () => {
+      const data = new FormData(form);
+      update({ fields: Object.fromEntries(FIELDS.map((field) => [field, String(data.get(field) ?? '')])) });
+    };
+
+    modes.forEach((button, mode) => button.addEventListener('click', () => update({ mode })));
+    goods.forEach((button, item) => button.addEventListener('click', () => flip(item)));
+    stage.addEventListener('click', (event) => {
+      const box = stage.getBoundingClientRect();
+      const item = itemAt(((event.clientX - box.left) / box.width) * 100);
+      if (item !== null) flip(item);
+    });
+    form.addEventListener('submit', (event) => event.preventDefault());
+    form.addEventListener('input', readForm);
+    one('copy').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(buildMessage(quote));
+        note.textContent = `Текстът е копиран. Поставете го в съобщение до ${phoneText}.`;
+      } catch {
+        getSelection()?.selectAllChildren(output);
+        note.textContent = `Текстът е маркиран. Копирайте го и го изпратете до ${phoneText}.`;
+      }
+    });
+    readForm();
+  }
+</script>

@@ -1,0 +1,39 @@
+---
+import { WEEK } from '../data/site.ts';
+import { clock } from '../lib/hours.ts';
+
+const longest = Math.max(...WEEK.map(({ hours }) => (hours ? hours[1] - hours[0] : 0)));
+---
+<div data-hours>
+  <h2 class="text-h2">Работно време</h2>
+  <p data-status class="text-ember my-3.5 text-[21px] font-bold">Понеделник до събота</p>
+  <dl>
+    {WEEK.map(({ name, hours }) => (
+      <div data-day class="group grid grid-cols-[6.4em_minmax(0,1fr)_6.9em] items-center gap-3.5 py-2.5 text-lg whitespace-nowrap tabular-nums data-today:font-bold">
+        <dt>{name}</dt>
+        <dd aria-hidden="true" class="bg-line h-4 overflow-hidden rounded-lg">
+          <span class="bg-sky group-data-today:bg-now block h-full rounded-lg" style={`width:${hours ? ((hours[1] - hours[0]) / longest) * 100 : 0}%`}></span>
+        </dd>
+        <dd>{hours ? `${clock(hours[0])}–${clock(hours[1])}` : 'Почивен ден'}</dd>
+      </div>
+    ))}
+  </dl>
+</div>
+
+<script>
+  import { WEEK } from '../data/site.ts';
+  import { sofiaNow, statusText } from '../lib/hours.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-hours]');
+  if (root) {
+    const status = root.querySelector<HTMLElement>('[data-status]');
+    const days = root.querySelectorAll<HTMLElement>('[data-day]');
+    const update = () => {
+      const { day, hour } = sofiaNow(new Date());
+      if (status) status.textContent = statusText(WEEK, day, hour);
+      days.forEach((row, i) => row.toggleAttribute('data-today', i === day));
+    };
+    update();
+    setInterval(update, 60_000);
+  }
+</script>

@@ -1,0 +1,21 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'type'> {
+  variant?: 'solid' | 'outline' | 'action';
+}
+const { variant = 'solid', class: extra, href, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+const look = {
+  solid: 'border-(--color-solid) bg-solid text-on-solid hover:opacity-90',
+  outline: 'border-current hover:bg-current/10',
+  action: 'border-action bg-action text-white hover:brightness-110',
+}[variant];
+---
+<Tag
+  {...(href ? { href } : { type: 'button' as const })}
+  class:list={['inline-flex min-h-[54px] cursor-pointer items-center justify-center rounded-full border-2 px-6.5 py-2.5 text-center text-lg/tight font-bold no-underline', look, extra]}
+  {...rest}
+>
+  <slot />
+</Tag>
