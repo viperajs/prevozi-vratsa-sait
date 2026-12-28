@@ -22,7 +22,8 @@ const crumbs = [
   <PageHero slot="header" heading={service.heading} intro={service.intro} {crumbs} tint={service.tint} image={service.image} alt={service.alt}>
     <div class="mt-7 flex flex-wrap gap-3">
       <Button href={TEL} class="bg-plum! border-plum! text-white!">Обадете се</Button>
-      <Button href="/#oferta" variant="outline">Поискайте оферта</Button>
+      {/* Формата за оферта пита за товар и адреси, затова при ремонтите е само телефонът. */}
+      {service.slug !== 'stroitelstvo-i-remonti' && <Button href="/#oferta" variant="outline">Поискайте оферта</Button>}
     </div>
   </PageHero>
 
@@ -50,7 +51,7 @@ const crumbs = [
   <section class="band bg-sky">
     <div class="wrap">
       <h2 class="text-h2">Други услуги</h2>
-      <ul class="mt-[clamp(1.75rem,4vw,3rem)] grid gap-x-[clamp(1rem,2vw,1.75rem)] gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
+      <ul class="mt-[clamp(1.75rem,4vw,3rem)] grid gap-x-[clamp(1rem,2vw,1.75rem)] gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {others.map(({ slug, name, image, tint, card }) => (
           <li class="group relative">
             <div class="overflow-hidden" style={`background:${tint}`}>

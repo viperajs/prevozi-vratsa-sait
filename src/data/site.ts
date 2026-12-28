@@ -3,7 +3,13 @@ export const SITE = {
   url: 'https://www.prevozivratsa.com',
   name: 'Превози Враца',
   legalName: 'ЛУКС-СТРОЙ ВРАЦА ЕООД',
+  /** Дейността на фирмата по Търговския регистър. */
+  activity: 'Строителство и вътрешни ремонти',
   owner: 'Пламен Цеков Нешев',
+  ownerTrade: 'строител',
+  /** ЕИК, седалище и адрес на управление по Търговския регистър (чл. 13 от Търговския закон). */
+  eik: '208625721',
+  seat: 'гр. Враца 3000, ж.к. Дъбника, бл. 37, вх. Б, ет. 8, ап. 45',
   phone: '+359887222602',
   phoneText: '+359 887 222 602',
   /** Улица и номер. Попълнете ги точно както са в Google Business Profile. */
@@ -19,7 +25,7 @@ export const SITE = {
 export const TEL = `tel:${SITE.phone}`;
 
 /** Последна промяна в съдържанието, за sitemap.xml. */
-export const UPDATED = '2026-12-26';
+export const UPDATED = '2026-12-28';
 
 export interface Day {
   name: string;

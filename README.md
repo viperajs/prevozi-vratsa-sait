@@ -56,7 +56,7 @@ Open the home page, one service page, and `/?feed=xmlsitemap1228`. The last one 
    remove owners you do not recognise.
 2. Under Sitemaps, delete the old entries and submit `https://www.prevozivratsa.com/sitemap.xml`.
 3. Check "Security issues" and "Manual actions". If either lists a problem, request a review after the new site is live.
-4. Use "URL inspection" > "Request indexing" for the home page and the five service pages.
+4. Use "URL inspection" > "Request indexing" for the home page and the six service pages.
 5. Create or claim the Google Business Profile. Put the same address in `street` and `postalCode`, and the profile link in
    `profiles`, in `src/data/site.ts`.
 
