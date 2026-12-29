@@ -22,8 +22,7 @@ const crumbs = [
   <PageHero slot="header" heading={service.heading} intro={service.intro} {crumbs} tint={service.tint} image={service.image} alt={service.alt}>
     <div class="mt-7 flex flex-wrap gap-3">
       <Button href={TEL} class="bg-plum! border-plum! text-white!">Обадете се</Button>
-      {/* Формата за оферта пита за товар и адреси, затова при ремонтите е само телефонът. */}
-      {service.slug !== 'stroitelstvo-i-remonti' && <Button href="/#oferta" variant="outline">Поискайте оферта</Button>}
+      <Button href="/#oferta" variant="outline">Поискайте оферта</Button>
     </div>
   </PageHero>
 

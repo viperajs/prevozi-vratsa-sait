@@ -25,7 +25,7 @@ export const SITE = {
 export const TEL = `tel:${SITE.phone}`;
 
 /** Последна промяна в съдържанието, за sitemap.xml. */
-export const UPDATED = '2026-12-28';
+export const UPDATED = '2026-12-30';
 
 export interface Day {
   name: string;

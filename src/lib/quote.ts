@@ -1,18 +1,20 @@
+/** При услугите с `onSite` се работи на един адрес, затова „Докъде“ отпада. */
 export const MODES = [
-  { label: 'Хамали и транспорт', ask: 'хамали и транспорт' },
-  { label: 'Само хамали', ask: 'само хамали' },
-  { label: 'Само транспорт', ask: 'само транспорт' },
+  { label: 'Хамали и транспорт', ask: 'хамали и транспорт', onSite: false },
+  { label: 'Само хамали', ask: 'само хамали', onSite: false },
+  { label: 'Само транспорт', ask: 'само транспорт', onSite: false },
+  { label: 'Товарни услуги', ask: 'товарни услуги', onSite: false },
+  { label: 'Почистване и изхвърляне', ask: 'почистване и изхвърляне', onSite: true },
+  { label: 'Кърти, чисти, извозва', ask: 'къртене, чистене и извозване', onSite: true },
+  { label: 'Строителство и ремонти', ask: 'строител за ремонт', onSite: true },
 ] as const;
 
 /** Редът съвпада с колоните в снимката на пълния камион. */
 export const GOODS = [
   { label: 'Мебели', hint: 'цели и разглобени' },
-  { label: 'Покъщнина', hint: 'дрехи, бяла и черна техника' },
-  { label: 'Палети', hint: 'лепила, бои, стоки' },
-  { label: 'Строителни материали', hint: 'стиропор, мрежи' },
-  { label: 'Дървен материал', hint: 'дъски, греди, дърва' },
-  { label: 'Пелети', hint: 'за отопление' },
-  { label: 'Книги и документи', hint: 'папки, архив' },
+  { label: 'Покъщнина', hint: 'техника, дрехи, книги' },
+  { label: 'Строителни материали', hint: 'палети, бои, стиропор' },
+  { label: 'Дърва и пелети', hint: 'дъски, греди, за отопление' },
   { label: 'Друго', hint: 'опишете го в бележката' },
 ] as const;
 
@@ -25,34 +27,47 @@ export interface Quote {
   fields: Partial<Record<Field, string>>;
 }
 
+/** Без тези полета запитването не се изпраща. */
+export const REQUIRED = { from: 'откъде', to: 'докъде', floor: 'етаж и асансьор', date: 'кога' } as const;
+export type RequiredField = keyof typeof REQUIRED;
+
+export const isOnSite = ({ mode }: Quote): boolean => (MODES[mode] ?? MODES[0]).onSite;
+
+export const missingFields = (quote: Quote): RequiredField[] =>
+  (Object.keys(REQUIRED) as RequiredField[]).filter((field) => !(field === 'to' && isOnSite(quote)) && !quote.fields[field]?.trim());
+
+export const fieldName = (quote: Quote, field: RequiredField): string =>
+  field === 'from' && isOnSite(quote) ? 'адрес' : REQUIRED[field];
+
 export const EMPTY_QUOTE: Quote = { mode: 0, items: [], fields: {} };
 
-const COLUMN_START = 4.1;
-const COLUMN_WIDTH = 8.49;
+/** Границите между колоните в снимката, в проценти от ширината ѝ. */
+const EDGES = [5.09, 17.2, 27.18, 39.35, 50.2, 63.36] as const;
 
 /** Изрязва от снимката на пълния камион само колоната на един предмет. */
 export function clipFor(item: number): string {
-  if (item === 7) return 'polygon(62.5% 21%,72.4% 21%,72.4% 67%,63.6% 67%,63.6% 53%,62.5% 53%)';
-  const left = COLUMN_START + COLUMN_WIDTH * item;
-  return `inset(21% ${(100 - left - COLUMN_WIDTH).toFixed(2)}% 33% ${left.toFixed(2)}%)`;
+  const [left = 0, right = 100] = EDGES.slice(item, item + 2);
+  return `inset(21% ${(100 - right).toFixed(2)}% 33% ${left.toFixed(2)}%)`;
 }
 
 /** Кой предмет е докоснат, по хоризонтална позиция в проценти. */
 export function itemAt(percent: number): number | null {
-  const item = Math.floor((percent - COLUMN_START) / COLUMN_WIDTH);
+  const item = EDGES.findLastIndex((edge) => percent >= edge);
   return item >= 0 && item < GOODS.length ? item : null;
 }
 
 export const toggle = (items: readonly number[], item: number): number[] =>
   items.includes(item) ? items.filter((i) => i !== item) : [...items, item].sort((a, b) => a - b);
 
-export function buildMessage({ mode, items, fields }: Quote): string {
+export function buildMessage(quote: Quote): string {
+  const { mode, items, fields } = quote;
+  const onSite = isOnSite(quote);
   const value = (field: Field) => (fields[field] ?? '').trim();
   const lines = [`Здравейте! Търся ${(MODES[mode] ?? MODES[0]).ask}.`];
   const goods = items.flatMap((i) => GOODS[i]?.label.toLowerCase() ?? []);
   if (goods.length) lines.push(`Товар: ${goods.join(', ')}.`);
-  if (value('from')) lines.push(`Откъде: ${value('from')}`);
-  if (value('to')) lines.push(`Докъде: ${value('to')}`);
+  if (value('from')) lines.push(`${onSite ? 'Адрес' : 'Откъде'}: ${value('from')}`);
+  if (value('to') && !onSite) lines.push(`Докъде: ${value('to')}`);
   if (value('floor')) lines.push(`Етаж: ${value('floor')}`);
   const [year, month, day] = value('date').split('-');
   if (year && month && day) lines.push(`Кога: ${Number(day)}.${month}.${year} г.`);
@@ -61,5 +76,6 @@ export function buildMessage({ mode, items, fields }: Quote): string {
   return lines.join('\n');
 }
 
-/** „?&body=“ работи и на iPhone, и на Android. */
-export const smsHref = (phone: string, message: string): string => `sms:${phone}?&body=${encodeURIComponent(message)}`;
+/** Отваря чата с номера във Viber с готов текст. Плюсът в номера трябва да е кодиран. */
+export const viberHref = (phone: string, message: string): string =>
+  `viber://chat?number=${encodeURIComponent(phone)}&draft=${encodeURIComponent(message)}`;
